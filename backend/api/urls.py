@@ -7,7 +7,8 @@ from .views import (
     TaskListCreateView,
     TaskDetailView,
     TeamMemberListCreateView,
-    TeamMemberDetailView
+    TeamMemberDetailView,
+    DashboardView,
 )
 
 from rest_framework_simplejwt.views import (
@@ -29,4 +30,5 @@ urlpatterns = [
 
     path('team-members/', TeamMemberListCreateView.as_view()),
     path('team-members/<int:pk>/', TeamMemberDetailView.as_view()),
-]
+    path('dashboard/', DashboardView.as_view()),
+]

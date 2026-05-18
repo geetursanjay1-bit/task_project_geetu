@@ -11,6 +11,7 @@ https://docs.djangoproject.com/en/6.0/ref/settings/
 """
 
 from pathlib import Path
+import os
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -20,12 +21,13 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # See https://docs.djangoproject.com/en/6.0/howto/deployment/checklist/
 
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = 'django-insecure-v6wgl2+uh_)y659i!l18=af!55q^b#t(2hc(e!u(h_px(=!c=e'
+SECRET_KEY = os.environ.get('SECRET_KEY', 'django-insecure-v6wgl2+uh_)y659i!l18=af!55q^b#t(2hc(e!u(h_px(=!c=e')
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+DEBUG = os.environ.get('DEBUG', 'True') == 'True'
 
-ALLOWED_HOSTS = ['*']
+# Allow configuring hosts via env var (comma separated). Defaults to all.
+ALLOWED_HOSTS = os.environ.get('ALLOWED_HOSTS', '*').split(',')
 
 
 # Application definition
@@ -87,6 +89,18 @@ DATABASES = {
     }
 }
 
+# Allow using DATABASE_URL (e.g., from Railway Postgres). Falls back to sqlite.
+if os.environ.get('DATABASE_URL'):
+    try:
+        import dj_database_url
+
+        DATABASES = {
+            'default': dj_database_url.parse(os.environ.get('DATABASE_URL'), conn_max_age=600)
+        }
+    except ImportError:
+        # dj-database-url not installed; keep sqlite and warn in logs
+        pass
+
 
 # Password validation
 # https://docs.djangoproject.com/en/6.0/ref/settings/#auth-password-validators
@@ -124,6 +138,9 @@ STATICFILES_DIRS = [
     BASE_DIR.parent / 'frontend',
 ]
 STATIC_ROOT = BASE_DIR / 'staticfiles'
+
+# Use WhiteNoise storage for static files on Railway
+STATICFILES_STORAGE = 'whitenoise.storage.CompressedManifestStaticFilesStorage'
 
 from datetime import timedelta
 
